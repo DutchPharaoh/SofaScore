@@ -26,9 +26,28 @@ val showTeamLogosInFullStandingsPatch = bytecodePatch(
     compatibleWith(COMPATIBILITY_SOFASCORE)
 
     execute {
+        // Compose standings (standings tab).
+        removeComposeWidthThreshold()
+        // View-based standings (other screens that still use the standings_cell layout).
         showLogoInRows()
         widenHeaderTeamColumn()
     }
+}
+
+/**
+ * Compose standings: `showLogo = maxWidth >= 580.dp`. Lower the 580 to 0, so it is always true;
+ * the rows and the header then add the logo and its 32dp themselves.
+ */
+private fun removeComposeWidthThreshold() {
+    val method = ComposeStandingsWidthFingerprint.method
+    val literals = method.implementation!!.instructions.count {
+        (it as? WideLiteralInstruction)?.wideLiteral == LOGO_MIN_WIDTH_DP_FLOAT_BITS.toLong()
+    }
+    if (literals != 1) throw PatchException("Expected one 580f literal in $method, found $literals")
+
+    val match = ComposeStandingsWidthFingerprint.instructionMatches.first()
+    val register = match.getInstruction<OneRegisterInstruction>().registerA
+    method.replaceInstruction(match.index, "const/16 v$register, 0x0")
 }
 
 private fun MethodReference.isCall(definingClass: String, name: String, vararg parameters: String) =

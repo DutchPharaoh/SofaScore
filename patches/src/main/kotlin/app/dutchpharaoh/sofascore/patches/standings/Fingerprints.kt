@@ -3,6 +3,7 @@ package app.dutchpharaoh.sofascore.patches.standings
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.InstructionLocation.MatchAfterImmediately
 import app.morphe.patcher.fieldAccess
+import app.morphe.patcher.literal
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.opcode
 import app.morphe.patcher.string
@@ -78,5 +79,29 @@ internal object StandingsColumnsFingerprint : Fingerprint(
         opcode(Opcode.SGET_OBJECT, MatchAfterImmediately()),
         // column == SCORE_DIFF -> skip it.
         opcode(Opcode.IF_EQ, MatchAfterImmediately()),
+    ),
+)
+
+/** 580f as raw float bits (`const/high16 vX, 0x44110000`). */
+internal const val LOGO_MIN_WIDTH_DP_FLOAT_BITS = 0x44110000
+
+/**
+ * Compose version of the standings table (used by the standings tab since 26.11.23).
+ *
+ * 26.11.23: `jmm.invoke` (a `BoxWithConstraints` content lambda). It computes
+ * `showLogo = maxWidth >= 580.dp` and passes it on with the view mode; the rows then hide the logo
+ * (and the header drops its 32dp) in the full and form views when `showLogo` is false.
+ */
+internal object ComposeStandingsWidthFingerprint : Fingerprint(
+    name = "invoke",
+    returnType = "Ljava/lang/Object;",
+    parameters = listOf("Ljava/lang/Object;", "Ljava/lang/Object;", "Ljava/lang/Object;"),
+    filters = listOf(
+        literal(LOGO_MIN_WIDTH_DP_FLOAT_BITS),
+        // Dp.compareTo(maxWidth, 580.dp)
+        opcode(Opcode.INVOKE_STATIC, MatchAfterImmediately()),
+        opcode(Opcode.MOVE_RESULT, MatchAfterImmediately()),
+        // maxWidth < 580.dp -> no logo
+        opcode(Opcode.IF_LTZ, MatchAfterImmediately()),
     ),
 )
