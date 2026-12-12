@@ -105,3 +105,23 @@ internal object ComposeStandingsWidthFingerprint : Fingerprint(
         opcode(Opcode.IF_LTZ, MatchAfterImmediately()),
     ),
 )
+
+/**
+ * Compose header of the standings table: the section name followed by the column titles
+ * (P, W, D, L, GLS, Diff, PTS).
+ *
+ * 26.11.23: `tmm.c(String, long, gmc, hmm, Modifier, TextAutoSize, ...)`. Each column title is a
+ * `Text` with `softWrap = fontScale <= 1`, `maxLines = 2` and an auto-size of 8–12sp, so a title
+ * that does not fit wraps ("PT / S") before it shrinks. With a large font scale it uses
+ * `softWrap = false` and a 6–12sp auto-size instead.
+ */
+internal object ComposeStandingsHeaderTitlesFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf("Ljava/lang/String;", "J", "L", "L", "L", "L", "L", "L", "L", "L", "I", "I"),
+    filters = listOf(
+        methodCall(name = "getFontScale"),
+        // softWrap = !largeFont
+        opcode(Opcode.XOR_INT_LIT8),
+    ),
+)
