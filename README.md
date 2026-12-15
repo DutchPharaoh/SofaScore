@@ -1,5 +1,11 @@
 # Sofascore Patches (DutchPharaoh)
 
+> [!IMPORTANT]
+> **This repository has moved.** These patches are now part of **[DutchPharaoh Patches](https://github.com/DutchPharaoh/DutchPharaoh-Patches)**, together with the Waze and Gearslip patches.
+> This repository is no longer updated. In Morphe Manager, remove this source and add `https://github.com/DutchPharaoh/DutchPharaoh-Patches` instead:
+>
+> <a href="https://morphe.software/add-source?github=DutchPharaoh/DutchPharaoh-Patches&name=DutchPharaoh%20Patches"><img src="https://raw.githubusercontent.com/DutchPharaoh/DutchPharaoh-Patches/main/.github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48"></a>
+
 [Morphe](https://morphe.software) patches for **Sofascore 26.11.23** (version code 261123002), package `com.sofascore.results`.
 
 For Sofascore 26.11.09 or 26.11.03, use release [v1.2.0](https://github.com/DutchPharaoh/SofaScore/releases/tag/v1.2.0).
